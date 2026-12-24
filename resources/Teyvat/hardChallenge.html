@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "PanelFont"; src: url({{pluResPath}}../fonts/HYWH-65W.ttf); }
+  @font-face { font-family: "NumFont"; src: url({{pluResPath}}../fonts/tttgbnumber.ttf); }
+  :root { --gold: #f5b83d; --sub: #a59cb8; --line: rgba(255, 255, 255, 0.06); }
+  body { margin: 0; }
+  #container { width: 900px; padding: 26px 22px 18px; box-sizing: border-box; color: #f1ecf8; font-family: "PanelFont", sans-serif;
+    background: radial-gradient(120% 60% at 50% 0%, #3d2a5c 0%, #1d1a2a 55%, #15131d 100%); }
+  .top { display: flex; align-items: flex-end; justify-content: space-between; padding: 0 6px 14px; }
+  .top .t { font-size: 34px; font-weight: 700; }
+  .top .u { font-size: 17px; color: var(--sub); text-align: right; line-height: 1.5; }
+  .tabs { display: flex; gap: 10px; margin-bottom: 16px; }
+  .tabs div { flex: 1; text-align: center; font-size: 22px; padding: 12px 0 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); color: #cfc7de; }
+  .tabs div.on { background: rgba(165, 120, 255, 0.18); color: #fff; box-shadow: inset 0 -4px 0 #a578ff; }
+  .tips { font-size: 16px; color: var(--sub); margin: -4px 6px 14px; }
+  .num { font-family: "NumFont", "PanelFont", sans-serif; }
+
+  /* 头像 */
+  .f { position: relative; border-radius: 8px; overflow: hidden; background: linear-gradient(160deg, #6f5a99, #a98bd4); }
+  .f.s5 { background: linear-gradient(160deg, #a8693e, #dfa560); }
+  .f img { width: 100%; height: 100%; display: block; object-fit: cover; }
+
+  /* 角色使用率 */
+  .tier { display: flex; margin-bottom: 14px; border-radius: 12px; overflow: hidden; background: rgba(255, 255, 255, 0.04); }
+  .tier .lv { width: 76px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 700; color: #1b1a22; }
+  .tier.t0 .lv { background: #2fdc38; } .tier.t1 .lv { background: #b6f27c; } .tier.t2 .lv { background: #fbe97a; } .tier.t3 .lv { background: #f8c873; }
+  .tier .list { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px 8px; padding: 14px 12px; }
+  .role { text-align: center; }
+  .role .f { width: 100%; aspect-ratio: 1; }
+  .role .r { font-size: 20px; margin-top: 5px; }
+  .role .c { font-size: 13px; height: 16px; color: var(--sub); }
+  .role .c.up { color: #5fd16a; } .role .c.down { color: #ef6b6b; }
+  .hide { font-size: 16px; color: var(--sub); text-align: center; margin: 4px 0 2px; }
+
+  /* 队伍表格 */
+  .tb { border-radius: 12px; overflow: hidden; background: rgba(0, 0, 0, 0.22); margin-bottom: 16px; }
+  .tr { display: flex; align-items: center; padding: 10px 14px; border-top: 1px solid var(--line); }
+  .tr:nth-child(odd) { background: rgba(255, 255, 255, 0.025); }
+  .tr.th { border-top: none; background: #0f0e15; color: var(--gold); font-size: 22px; padding: 14px; }
+  .tr .rk { width: 56px; text-align: center; font-size: 26px; color: var(--gold); }
+  .tr .mem { width: 340px; display: flex; gap: 6px; }
+  .tr .mem .f { width: 76px; height: 76px; }
+  .tr .col { flex: 1; text-align: center; font-size: 24px; }
+  .tr .col.w { flex: 1.4; }
+  .tr.th .rk { font-size: 22px; }
+  .tr.th .mem { justify-content: center; }
+  .foot { text-align: center; font-size: 14px; color: var(--sub); margin-top: 6px; }
+</style>
+</head>
+<body>
+<div id="container">
+  <div class="top">
+    <span class="t">{{title}}</span>
+    <span class="u">提瓦特小助手 数据<br>{{update}}</span>
+  </div>
+  <div class="tabs">
+    <div class="{{if mode=='role'}}on{{/if}}">角色使用率</div>
+    <div class="{{if mode=='team'}}on{{/if}}">队伍使用率</div>
+    <div class="{{if mode=='combo'}}on{{/if}}">配队推荐</div>
+  </div>
+  {{if tips}}<div class="tips">{{tips}}</div>{{/if}}
+
+  {{if mode=='role'}}
+    {{each tiers t idx}}
+    <div class="tier t{{idx}}">
+      <div class="lv">{{t.name}}</div>
+      <div class="list">
+        {{each t.list c}}
+        <div class="role">
+          <div class="f s{{c.star}}">{{if c.face}}<img src="{{c.face}}">{{/if}}</div>
+          <div class="r num">{{c.rate}}%</div>
+          <div class="c {{if c.change>0}}up{{else if c.change<0}}down{{/if}}">{{if c.change>0}}↑{{c.change}}{{else if c.change<0}}↓{{c.change*-1}}{{/if}}</div>
+        </div>
+        {{/each}}
+      </div>
+    </div>
+    {{/each}}
+    {{if hidden}}<div class="hide">C 档及以下还有 {{hidden}} 个角色，未列出 · 小字为较上期变化</div>{{/if}}
+  {{/if}}
+
+  {{if mode=='team'}}
+  <div class="tb">
+    <div class="tr th"><div class="rk">排名</div><div class="mem">队伍组成</div><div class="col">使用率</div><div class="col">持有率</div><div class="col w">登场比例</div></div>
+    {{each teams t}}
+    <div class="tr">
+      <div class="rk num">{{t.rank}}</div>
+      <div class="mem">{{each t.members m}}<div class="f s{{m.star}}">{{if m.face}}<img src="{{m.face}}">{{/if}}</div>{{/each}}</div>
+      <div class="col num">{{t.use}}%</div><div class="col num">{{t.has}}%</div><div class="col w num">{{t.ratio}}</div>
+    </div>
+    {{/each}}
+  </div>
+  <div class="foot">登场比例 = 战场一 : 战场二 : 战场三{{if pages>1}} · 第 {{page}}/{{pages}} 页，{{if page<pages}}#幽境队伍{{page+1}} 看下一页{{else}}#幽境队伍1 回到第一页{{/if}}{{/if}}</div>
+  {{/if}}
+
+  {{if mode=='combo'}}
+    {{each fields fd}}
+    <div class="tb">
+      <div class="tr th"><div class="rk">排名</div><div class="mem">{{fd.name}}队伍 Top{{fd.teams.length}}</div><div class="col">出场数</div><div class="col">使用率</div><div class="col w">登场比例</div></div>
+      {{each fd.teams t}}
+      <div class="tr">
+        <div class="rk num">{{t.rank}}</div>
+        <div class="mem">{{each t.members m}}<div class="f s{{m.star}}">{{if m.face}}<img src="{{m.face}}">{{/if}}</div>{{/each}}</div>
+        <div class="col num">{{t.num}}</div><div class="col num">{{t.use}}%</div><div class="col w num">{{t.ratio}}</div>
+      </div>
+      {{/each}}
+    </div>
+    {{/each}}
+    <div class="foot">登场比例 = 战场一 : 战场二 : 战场三</div>
+  {{/if}}
+  <div class="foot">Created by {{pluginName}}</div>
+</div>
+</body>
+</html>
