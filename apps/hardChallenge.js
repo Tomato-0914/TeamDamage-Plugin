@@ -4,9 +4,13 @@ import { getHardChallenge, roleView, teamView, comboView } from '../model/hardCh
 import { pluginRoot, pluginName } from '../model/path.js'
 import { getConfig } from '../model/config.js'
 
+/** 版本前缀（可选）+ 幽境 / 危战 / 幽境危战 */
+const PRE = '^#?(上期|[vV]?\\d+\\.\\d+)?(?:幽境危战|幽境|危战)'
+
 /**
  * 幽境危战统计（数据来自提瓦特小助手）
- * 注意 miao-plugin 的 #幽境使用率 / #幽境角色使用率 会先响应，这里用不冲突的指令
+ * 优先级比 miao-plugin（50）靠前，接管 miao 的 #幽境使用率 / #幽境角色使用率 等写法；
+ * #幽境、#上期幽境（个人挑战数据）不匹配，仍由 miao 处理
  */
 export class HardChallenge extends plugin {
   constructor () {
@@ -14,12 +18,13 @@ export class HardChallenge extends plugin {
       name: '队伍伤害:幽境危战统计',
       dsc: '幽境危战角色 / 队伍使用率与配队推荐',
       event: 'message',
-      priority: 3140,
+      priority: 40,
       rule: [
         // 版本写在前面，可选：#7.2幽境角色、#上期幽境队伍；不写为当期
-        { reg: /^#?(上期|[vV]?\d+\.\d+)?幽境(危战)?角色(统计|排行|分级)?$/, fnc: 'role' },
-        { reg: /^#?(上期|[vV]?\d+\.\d+)?幽境(危战)?队伍(使用率|统计|排行)?\s*(\d+)?$/, fnc: 'team' },
-        { reg: /^#?(上期|[vV]?\d+\.\d+)?幽境(危战)?(配队|组队)(推荐)?$/, fnc: 'combo' }
+        // 角色：必须带「角色」或「使用率 / 出场率」，单独的 #幽境 留给 miao 的个人数据
+        { reg: new RegExp(`${PRE}(?:第?.{1,3}层)?(?:角色(?:出场|使用)?(?:率|统计|排行|分级)*|(?:出场|使用)(?:率|统计)+)$`), fnc: 'role' },
+        { reg: new RegExp(`${PRE}队伍(?:出场|使用)?(?:率|统计|排行)*\\s*(\\d+)?$`), fnc: 'team' },
+        { reg: new RegExp(`${PRE}(?:配队|组队)(?:推荐)?$`), fnc: 'combo' }
       ]
     })
   }
@@ -38,7 +43,7 @@ export class HardChallenge extends plugin {
   }
 
   async render (e, view, name) {
-    const ver = (e.msg.match(/^#?(上期|[vV]?\d+\.\d+)?幽境/)?.[1] || '').replace(/^v/i, '')
+    const ver = (e.msg.match(new RegExp(PRE))?.[1] || '').replace(/^v/i, '')
     // 与队伍伤害一致：按设置发送提示并自动撤回
     const cfg = getConfig()
     if (cfg.sendTips !== false) {
