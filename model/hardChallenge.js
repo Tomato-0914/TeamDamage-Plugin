@@ -10,8 +10,8 @@ const miaoRes = `${process.cwd().replace(/\\/g, '/')}/plugins/miao-plugin/resour
 
 /** 每页队伍数 */
 export const TEAM_PAGE = 20
-/** 角色使用率显示的档位，C 档人数太多只给出数量 */
-const SHOW_TIERS = ['S+', 'S', 'A', 'B']
+/** 角色使用率显示的档位 */
+const SHOW_TIERS = ['S+', 'S', 'A', 'B', 'C']
 
 /** 取数据：先读缓存，没有再请求；请求失败但有旧缓存时用旧的 */
 export async function getHardChallenge () {
