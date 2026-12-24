@@ -59,16 +59,17 @@ function withButtons (e, img, v) {
   if (bot?.adapter?.id !== 'QQBot' || typeof segment?.button !== 'function') return img
   // 按钮沿用当前查看的版本
   const p = v.prefix
-  const rows = [[
+  const list = [
     { text: '角色使用率', callback: `#${p}幽境角色` },
     { text: '队伍使用率', callback: `#${p}幽境队伍` },
     { text: '配队推荐', callback: `#${p}幽境配队` }
-  ]]
+  ]
   if (v.mode === 'team' && v.pages > 1) {
-    const nav = []
-    if (v.page > 1) nav.push({ text: '上一页', callback: `#${p}幽境队伍${v.page - 1}` })
-    if (v.page < v.pages) nav.push({ text: '下一页', callback: `#${p}幽境队伍${v.page + 1}` })
-    rows.push(nav)
+    if (v.page > 1) list.push({ text: '上一页', callback: `#${p}幽境队伍${v.page - 1}` })
+    if (v.page < v.pages) list.push({ text: '下一页', callback: `#${p}幽境队伍${v.page + 1}` })
   }
+  // 一行两个，小屏手机上按钮文字也能显示完整
+  const rows = []
+  for (let i = 0; i < list.length; i += 2) rows.push(list.slice(i, i + 2))
   return [img, segment.button(...rows)]
 }
