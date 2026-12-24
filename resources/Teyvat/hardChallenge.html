@@ -5,46 +5,52 @@
 <style>
   @font-face { font-family: "PanelFont"; src: url({{pluResPath}}../fonts/HYWH-65W.ttf); }
   @font-face { font-family: "NumFont"; src: url({{pluResPath}}../fonts/tttgbnumber.ttf); }
-  :root { --gold: #f5b83d; --sub: #a59cb8; --line: rgba(255, 255, 255, 0.06); }
+  /* 配色与队伍伤害结果图、设置图一致：浅色底 + 半透明白卡片 + 紫色强调 */
+  :root { --ink: #26242d; --sub: #6f6a78; --line: rgba(0, 0, 0, 0.06); --accent: #8a5cd6; --accent-rgb: 138, 92, 214; --soft: #ebe2fb; }
   body { margin: 0; }
-  #container { width: 900px; padding: 26px 22px 18px; box-sizing: border-box; color: #f1ecf8; font-family: "PanelFont", sans-serif;
-    background: radial-gradient(120% 60% at 50% 0%, #3d2a5c 0%, #1d1a2a 55%, #15131d 100%); }
-  .top { display: flex; align-items: flex-end; justify-content: space-between; padding: 0 6px 14px; }
-  .top .t { font-size: 34px; font-weight: 700; }
-  .top .u { font-size: 17px; color: var(--sub); text-align: right; line-height: 1.5; }
-  .tabs { display: flex; gap: 10px; margin-bottom: 16px; }
-  .tabs div { flex: 1; text-align: center; font-size: 22px; padding: 12px 0 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); color: #cfc7de; }
-  .tabs div.on { background: rgba(165, 120, 255, 0.18); color: #fff; box-shadow: inset 0 -4px 0 #a578ff; }
-  .tips { font-size: 16px; color: var(--sub); margin: -4px 6px 14px; }
+  #container { width: 900px; padding: 26px 22px 18px; box-sizing: border-box; color: var(--ink); font-family: "PanelFont", sans-serif;
+    background: linear-gradient(160deg, #f6f1ff 0%, #eef2fb 50%, #f7efe9 100%); }
+  .head { position: relative; overflow: hidden; display: flex; align-items: flex-end; justify-content: space-between; padding: 22px 26px 20px; border-radius: 20px; color: #fff;
+    background: linear-gradient(120deg, #5b6fd8 0%, #8a6fd8 55%, #c27fc0 100%); box-shadow: 0 10px 28px rgba(110, 90, 200, 0.3); }
+  .head::after { content: ""; position: absolute; right: -40px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: rgba(255, 255, 255, 0.12); }
+  .head .t { font-size: 34px; font-weight: 700; letter-spacing: 1px; }
+  .head .tips { font-size: 16px; margin-top: 6px; opacity: 0.9; }
+  .head .u { position: relative; z-index: 1; font-size: 16px; text-align: right; line-height: 1.5; opacity: 0.9; }
+  .tabs { display: flex; gap: 10px; margin: 16px 0; }
+  .tabs div { flex: 1; text-align: center; font-size: 22px; padding: 11px 0 10px; border-radius: 12px; color: var(--sub);
+    background: rgba(255, 255, 255, 0.82); box-shadow: 0 6px 22px rgba(60, 50, 110, 0.08); }
+  .tabs div.on { color: #fff; background: var(--accent); box-shadow: 0 6px 16px rgba(var(--accent-rgb), 0.35); }
   .num { font-family: "NumFont", "PanelFont", sans-serif; }
 
-  /* 头像 */
-  .f { position: relative; border-radius: 8px; overflow: hidden; background: linear-gradient(160deg, #6f5a99, #a98bd4); }
-  .f.s5 { background: linear-gradient(160deg, #a8693e, #dfa560); }
+  /* 头像：五星金、四星紫，与预设列表一致 */
+  .f { position: relative; border-radius: 10px; overflow: hidden; background: linear-gradient(160deg, #8f7bb8, #c3a6de); }
+  .f.s5 { background: linear-gradient(160deg, #b8784a, #e9b56c); }
   .f img { width: 100%; height: 100%; display: block; object-fit: cover; }
 
-  /* 角色使用率 */
-  .tier { display: flex; margin-bottom: 14px; border-radius: 12px; overflow: hidden; background: rgba(255, 255, 255, 0.04); }
-  .tier .lv { width: 76px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 700; color: #1b1a22; }
-  .tier.t0 .lv { background: #2fdc38; } .tier.t1 .lv { background: #b6f27c; } .tier.t2 .lv { background: #fbe97a; } .tier.t3 .lv { background: #f8c873; }
+  /* 角色使用率：档位色沿用结果图评级横幅的配色 */
+  .tier { display: flex; margin-bottom: 14px; border-radius: 16px; overflow: hidden; background: rgba(255, 255, 255, 0.82); box-shadow: 0 6px 22px rgba(60, 50, 110, 0.08); }
+  .tier .lv { width: 76px; flex: none; display: flex; align-items: center; justify-content: center; font-family: "NumFont"; font-style: italic; font-size: 38px; color: #fff;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); background: linear-gradient(160deg, var(--r1), var(--r2)); }
+  .tier.t0 { --r1: #ff3d6e; --r2: #ffb13b; } .tier.t1 { --r1: #ffcf3f; --r2: #ff7a1a; }
+  .tier.t2 { --r1: #b08cff; --r2: #6a5cff; } .tier.t3 { --r1: #5cc8ff; --r2: #2f7dff; }
   .tier .list { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px 8px; padding: 14px 12px; }
   .role { text-align: center; }
   .role .f { width: 100%; aspect-ratio: 1; }
   .role .r { font-size: 20px; margin-top: 5px; }
   .role .c { font-size: 13px; height: 16px; color: var(--sub); }
-  .role .c.up { color: #5fd16a; } .role .c.down { color: #ef6b6b; }
+  .role .c.up { color: #2f8f4e; } .role .c.down { color: #c0504d; }
   .hide { font-size: 16px; color: var(--sub); text-align: center; margin: 4px 0 2px; }
 
   /* 队伍表格 */
-  .tb { border-radius: 12px; overflow: hidden; background: rgba(0, 0, 0, 0.22); margin-bottom: 16px; }
+  .tb { border-radius: 16px; overflow: hidden; margin-bottom: 16px; background: rgba(255, 255, 255, 0.82); box-shadow: 0 6px 22px rgba(60, 50, 110, 0.08); }
   .tr { display: flex; align-items: center; padding: 10px 14px; border-top: 1px solid var(--line); }
-  .tr:nth-child(odd) { background: rgba(255, 255, 255, 0.025); }
-  .tr.th { border-top: none; background: #0f0e15; color: var(--gold); font-size: 22px; padding: 14px; }
-  .tr .rk { width: 56px; text-align: center; font-size: 26px; color: var(--gold); }
+  .tr.th { border-top: none; background: var(--soft); color: var(--accent); font-size: 22px; font-weight: 700; padding: 13px 14px; }
+  .tr .rk { width: 56px; text-align: center; font-size: 26px; color: var(--accent); }
   .tr .mem { width: 340px; display: flex; gap: 6px; }
   .tr .mem .f { width: 76px; height: 76px; }
   .tr .col { flex: 1; text-align: center; font-size: 24px; }
-  .tr .col.w { flex: 1.4; }
+  .tr .col.w { flex: 1.4; color: var(--sub); }
+  .tr.th .col.w { color: var(--accent); }
   .tr.th .rk { font-size: 22px; }
   .tr.th .mem { justify-content: center; }
   .foot { text-align: center; font-size: 14px; color: var(--sub); margin-top: 6px; }
@@ -52,16 +58,15 @@
 </head>
 <body>
 <div id="container">
-  <div class="top">
-    <span class="t">{{title}}</span>
-    <span class="u">提瓦特小助手 数据<br>{{update}}</span>
+  <div class="head">
+    <div><div class="t">{{title}}</div>{{if tips}}<div class="tips">{{tips}}</div>{{/if}}</div>
+    <div class="u">提瓦特小助手 数据<br>{{update}}</div>
   </div>
   <div class="tabs">
     <div class="{{if mode=='role'}}on{{/if}}">角色使用率</div>
     <div class="{{if mode=='team'}}on{{/if}}">队伍使用率</div>
     <div class="{{if mode=='combo'}}on{{/if}}">配队推荐</div>
   </div>
-  {{if tips}}<div class="tips">{{tips}}</div>{{/if}}
 
   {{if mode=='role'}}
     {{each tiers t idx}}
