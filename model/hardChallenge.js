@@ -1,10 +1,11 @@
 import fs from 'node:fs'
 
-/** 提瓦特小助手的幽境危战统计（miao-plugin 的 #幽境使用率 用的也是这个接口） */
+/** 提瓦特小助手的幽境危战统计（miao-plugin 的 #幽境使用率 用的也是这个接口），version 参数取 history_list 里的 value */
 const API = 'https://api.lelaer.com/ys/getAbyssRank2.php?star=all&role=all&lang=zh-Hans'
 const CACHE_KEY = 'Yz:TeamDamage:hardChallenge'
-/** 小助手大约每几个小时更新一次，缓存 1 小时 */
+/** 当期数据小助手每隔几个小时更新，缓存 1 小时；往期数据不再变化，缓存 1 天 */
 const CACHE_TTL = 3600
+const OLD_TTL = 86400
 
 const miaoRes = `${process.cwd().replace(/\\/g, '/')}/plugins/miao-plugin/resources/`
 
@@ -13,23 +14,43 @@ export const TEAM_PAGE = 20
 /** 角色使用率显示的档位 */
 const SHOW_TIERS = ['S+', 'S', 'A', 'B', 'C']
 
-/** 取数据：先读缓存，没有再请求；请求失败但有旧缓存时用旧的 */
-export async function getHardChallenge () {
+async function fetchData (version) {
+  const key = version === undefined ? `${CACHE_KEY}:now` : `${CACHE_KEY}:${version}`
+  const ttl = version === undefined ? CACHE_TTL : OLD_TTL
   let cached = null
   try {
-    cached = JSON.parse(await redis.get(CACHE_KEY))
+    cached = JSON.parse(await redis.get(key))
   } catch {}
-  if (cached?.time && Date.now() - cached.time < CACHE_TTL * 1000) return cached.data
+  if (cached?.time && Date.now() - cached.time < ttl * 1000) return cached.data
   try {
-    const res = await fetch(API, { signal: AbortSignal.timeout(20000) })
+    const url = version === undefined ? API : `${API}&version=${version}`
+    const res = await fetch(url, { signal: AbortSignal.timeout(20000) })
     const data = await res.json()
     if (data?.code !== 200 || !Array.isArray(data.result)) throw new Error(`接口返回 ${data?.code}`)
-    await redis.set(CACHE_KEY, JSON.stringify({ time: Date.now(), data }), { EX: CACHE_TTL * 24 })
+    await redis.set(key, JSON.stringify({ time: Date.now(), data }), { EX: ttl * 24 })
     return data
   } catch (err) {
     logger.warn('[队伍伤害] 幽境危战统计获取失败', err.message)
     return cached?.data || null
   }
+}
+
+/**
+ * 取数据：ver 为空时取当期；写了版本号（如 7.2）或「上期」时按当期数据里的版本列表换成接口参数
+ * @return {Promise<{data?: object, error?: string}>}
+ */
+export async function getHardChallenge (ver = '') {
+  const now = await fetchData()
+  if (!ver) return now ? { data: now } : { error: '幽境危战统计获取失败，请稍后再试' }
+  if (!now?.history_list) return { error: '幽境危战统计获取失败，请稍后再试' }
+  const list = now.history_list
+  const hit = ver === '上期' ? list[1] : list.find(h => String(h.title).replace(/^v/i, '') === ver)
+  if (!hit) {
+    return { error: `没有 ${ver} 版本的幽境危战统计，可查：${list.map(h => String(h.title).replace(/^v/i, '')).join('、')}` }
+  }
+  if (hit === list[0]) return { data: now }
+  const data = await fetchData(hit.value)
+  return data ? { data } : { error: '幽境危战统计获取失败，请稍后再试' }
 }
 
 /** 头像地址 → 角色名：接口的队伍里只有头像 */

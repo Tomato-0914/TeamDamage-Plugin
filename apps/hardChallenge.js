@@ -15,9 +15,10 @@ export class HardChallenge extends plugin {
       event: 'message',
       priority: 3140,
       rule: [
-        { reg: /^#?幽境(危战)?角色(统计|排行|分级)?$/, fnc: 'role' },
-        { reg: /^#?幽境(危战)?队伍(使用率|统计|排行)?\s*(\d+)?$/, fnc: 'team' },
-        { reg: /^#?幽境(危战)?(配队|组队)(推荐)?$/, fnc: 'combo' }
+        // 版本写在前面，可选：#7.2幽境角色、#上期幽境队伍；不写为当期
+        { reg: /^#?(上期|[vV]?\d+\.\d+)?幽境(危战)?角色(统计|排行|分级)?$/, fnc: 'role' },
+        { reg: /^#?(上期|[vV]?\d+\.\d+)?幽境(危战)?队伍(使用率|统计|排行)?\s*(\d+)?$/, fnc: 'team' },
+        { reg: /^#?(上期|[vV]?\d+\.\d+)?幽境(危战)?(配队|组队)(推荐)?$/, fnc: 'combo' }
       ]
     })
   }
@@ -27,7 +28,7 @@ export class HardChallenge extends plugin {
   }
 
   async team (e) {
-    const page = Number(e.msg.match(/(\d+)\s*$/)?.[1]) || 1
+    const page = Number(e.msg.match(/队伍\D*(\d+)\s*$/)?.[1]) || 1
     return this.render(e, data => teamView(data, page))
   }
 
@@ -36,14 +37,15 @@ export class HardChallenge extends plugin {
   }
 
   async render (e, view) {
-    const data = await getHardChallenge()
-    if (!data) return e.reply('幽境危战统计获取失败，请稍后再试', true)
-    const v = view(data)
+    const ver = (e.msg.match(/^#?(上期|[vV]?\d+\.\d+)?幽境/)?.[1] || '').replace(/^v/i, '')
+    const { data, error } = await getHardChallenge(ver)
+    if (!data) return e.reply(error, true)
+    const v = { ...view(data), prefix: ver }
     const img = await puppeteer.screenshot('TeamDamageHardChallenge', {
       ...v,
       tplFile: `${pluginRoot}/resources/Teyvat/hardChallenge.html`,
       pluResPath: `${pluginRoot}/resources/Teyvat/`,
-      saveId: `hard-${v.mode}`,
+      saveId: `hard-${v.mode}${ver ? `-${ver}` : ''}`,
       pluginName
     })
     if (!img) return e.reply('幽境危战统计图片生成失败，请稍后再试', true)
@@ -55,15 +57,17 @@ export class HardChallenge extends plugin {
 function withButtons (e, img, v) {
   const bot = e.bot || Bot[e.self_id]
   if (bot?.adapter?.id !== 'QQBot' || typeof segment?.button !== 'function') return img
+  // 按钮沿用当前查看的版本
+  const p = v.prefix
   const rows = [[
-    { text: '角色使用率', callback: '#幽境角色' },
-    { text: '队伍使用率', callback: '#幽境队伍' },
-    { text: '配队推荐', callback: '#幽境配队' }
+    { text: '角色使用率', callback: `#${p}幽境角色` },
+    { text: '队伍使用率', callback: `#${p}幽境队伍` },
+    { text: '配队推荐', callback: `#${p}幽境配队` }
   ]]
   if (v.mode === 'team' && v.pages > 1) {
     const nav = []
-    if (v.page > 1) nav.push({ text: '上一页', callback: `#幽境队伍${v.page - 1}` })
-    if (v.page < v.pages) nav.push({ text: '下一页', callback: `#幽境队伍${v.page + 1}` })
+    if (v.page > 1) nav.push({ text: '上一页', callback: `#${p}幽境队伍${v.page - 1}` })
+    if (v.page < v.pages) nav.push({ text: '下一页', callback: `#${p}幽境队伍${v.page + 1}` })
     rows.push(nav)
   }
   return [img, segment.button(...rows)]

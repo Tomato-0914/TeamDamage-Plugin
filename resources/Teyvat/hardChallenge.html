@@ -98,7 +98,7 @@
     </div>
     {{/each}}
   </div>
-  <div class="foot">登场比例 = 战场一 : 战场二 : 战场三{{if pages>1}} · 第 {{page}}/{{pages}} 页，{{if page<pages}}#幽境队伍{{page+1}} 看下一页{{else}}#幽境队伍1 回到第一页{{/if}}{{/if}}</div>
+  <div class="foot">登场比例 = 战场一 : 战场二 : 战场三{{if pages>1}} · 第 {{page}}/{{pages}} 页，{{if page<pages}}#{{prefix}}幽境队伍{{page+1}} 看下一页{{else}}#{{prefix}}幽境队伍1 回到第一页{{/if}}{{/if}}</div>
   {{/if}}
 
   {{if mode=='combo'}}
